@@ -1,0 +1,15 @@
+{
+  "name": "ulanzi-live-deck",
+  "version": "1.0.0",
+  "description": "Open-source status light, metric card, wide strip, and one-click integration plugin for Ulanzi Deck.",
+  "author": "karrkwong",
+  "license": "MIT",
+  "main": "plugin/app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node plugin/app.js"
+  },
+  "dependencies": {
+    "ws": "8.18.0"
+  }
+}

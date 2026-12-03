@@ -1,0 +1,99 @@
+{
+  "UUID": "io.github.karrkwong.livedeck",
+  "Name": "Ulanzi Live Deck",
+  "Description": "Open-source status lights, metric cards, D200X wide strips, Pomodoro timer, one-click AI agent setup, and open local Webhook protocol for Ulanzi Deck.",
+  "Author": "karrkwong",
+  "Version": "1.0.0",
+  "Icon": "resources/icon.png",
+  "Category": "Live Deck",
+  "CategoryIcon": "resources/icon.png",
+  "CodePath": "plugin/app.js",
+  "Type": "JavaScript",
+  "PrivateAPI": true,
+  "SupportedInMultiActions": false,
+  "Actions": [
+    {
+      "Name": "Status Lamp",
+      "Tooltip": "Live status light (idle / active / alert / done / error) with static idle look and animated alert glow.",
+      "Icon": "resources/action_lamp.png",
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "UUID": "io.github.karrkwong.livedeck.lamp",
+      "States": [
+        { "Image": "resources/states/lamp_idle.png" },
+        { "Image": "resources/states/lamp_running.gif" },
+        { "Image": "resources/states/lamp_alert.gif" },
+        { "Image": "resources/states/lamp_done.gif" },
+        { "Image": "resources/states/lamp_error.gif" }
+      ],
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "Name": "Live Metric Card",
+      "Tooltip": "Real-time SVG data card (title, hero value, progress bar, metadata) for Pomodoro, AI agents, Webhooks, or local JSON.",
+      "Icon": "resources/action_metric.png",
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "UUID": "io.github.karrkwong.livedeck.metric",
+      "States": [
+        { "Image": "resources/action_metric.png" }
+      ],
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$UA1"
+      }
+    },
+    {
+      "Name": "Wide Progress Strip",
+      "Tooltip": "Full-width 458x196 progress & countdown strip for D200X bottom screen (SmallViewMode 2), with 200x200 fallback on standard keys.",
+      "Icon": "resources/action_strip.png",
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "UUID": "io.github.karrkwong.livedeck.strip",
+      "States": [
+        { "Image": "resources/action_strip.png" }
+      ],
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$UA1"
+      }
+    },
+    {
+      "Name": "Smart Action",
+      "Tooltip": "Context-aware action key: Pomodoro Play/Pause/Reset, AI Approve (Enter), AI Stop (Esc), or Clear Alerts.",
+      "Icon": "resources/action_smart.png",
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "UUID": "io.github.karrkwong.livedeck.action",
+      "States": [
+        { "Image": "resources/states/action_idle.png" },
+        { "Image": "resources/states/action_active.gif" },
+        { "Image": "resources/states/action_alert.gif" }
+      ],
+      "SupportedInMultiActions": false,
+      "Controllers": [
+        "Keypad"
+      ]
+    }
+  ],
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "10.15"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinVersion": "3.0.11"
+  }
+}

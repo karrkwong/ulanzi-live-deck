@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,minimal-ui,viewport-fit=cover" />
+  <title>Ulanzi Live Deck</title>
+  <link rel="stylesheet" href="../libs/css/uspi.css" />
+  <style>
+    :root {
+      --bg-card: #1d212b;
+      --border: #2e3444;
+      --accent: #38bdf8;
+      --green: #3ecf6b;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .panel { padding: 10px 12px 18px; }
+    .hidden { display: none !important; }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 11px;
+    }
+    .status-left { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; flex-shrink: 0; }
+    .dot.online { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot.offline { background: var(--red); }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #272d3d;
+      color: var(--muted);
+    }
+    .badge.ok { background: rgba(62, 207, 107, 0.16); color: var(--green); }
+    .badge.warn { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .field { margin-bottom: 9px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      background: #12151c;
+      color: var(--text);
+      border: 1px solid #353c4f;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    button {
+      cursor: pointer;
+      border: 1px solid #3b4459;
+      background: #272e3f;
+      color: var(--text);
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    button:hover { background: #323b50; }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.primary:hover { background: #0369a1; }
+    button.danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .tool-card {
+      border: 1px solid #2b3243;
+      background: #141821;
+      border-radius: 5px;
+      padding: 8px;
+      margin-bottom: 7px;
+    }
+    .tool-card:last-child { margin-bottom: 0; }
+    .tool-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .tool-name { font-weight: 700; font-size: 12px; }
+    .tool-path {
+      font-size: 10px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 6px;
+    }
+    pre.snippet {
+      background: #0d1017;
+      border: 1px solid #262d3d;
+      border-radius: 4px;
+      padding: 7px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #93c5fd;
+      margin: 6px 0;
+    }
+    .hint { font-size: 11px; color: var(--muted); margin: 4px 0 0; }
+    .pomo-readout {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .toast { font-size: 11px; color: var(--green); margin-top: 5px; min-height: 15px; }
+  </style>
+</head>
+<body>
+  <div class="udpi-wrapper hidden uspi-wrapper">
+    <form id="inspector-form" onsubmit="return false;">
+      <div class="panel">
+        <div class="status-bar">
+          <div class="status-left">
+            <span id="engine-dot" class="dot"></span>
+            <span id="engine-label">Connecting to Live Deck...</span>
+          </div>
+          <span id="widget-badge" class="badge">WIDGET</span>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Data Source</div>
+          <div class="field">
+            <label for="source">Connect this control to</label>
+            <select id="source">
+              <option value="pomodoro">Built-in: Pomodoro Focus Timer</option>
+              <option value="ai">AI Coding Agents (1-Click Setup)</option>
+              <option value="webhook">Open Webhook (Local HTTP API)</option>
+              <option value="file">Local JSON File</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pomodoro Panel -->
+        <div id="panel-pomodoro" class="section">
+          <div class="section-title">Pomodoro Focus Timer</div>
+          <div class="pomo-readout" id="pomo-clock">25:00</div>
+          <div class="hint" id="pomo-phase">Ready to focus — no external tools required.</div>
+          <div class="btn-row" style="margin-bottom: 10px;">
+            <button type="button" class="primary" id="btn-pomo-toggle">Start / Pause</button>
+            <button type="button" id="btn-pomo-reset">Reset</button>
+            <button type="button" id="btn-pomo-skip">Skip Phase</button>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="focusMinutes">Focus (min)</label>
+              <input id="focusMinutes" type="number" min="1" max="180" value="25" />
+            </div>
+            <div class="field">
+              <label for="shortBreakMinutes">Break (min)</label>
+              <input id="shortBreakMinutes" type="number" min="1" max="60" value="5" />
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Integrations Panel -->
+        <div id="panel-ai" class="section hidden">
+          <div class="section-title">One-Click AI Agent Integration</div>
+          <p class="hint" style="margin-bottom: 8px;">Automatically detects local configs, makes a backup, and registers Live Deck hooks with one click.</p>
+          <div id="ai-tools-list">Loading detected AI tools...</div>
+          <div class="field" style="margin-top: 8px;">
+            <label for="appName">Open App on Lamp Press (optional)</label>
+            <input id="appName" type="text" placeholder="e.g. Antigravity, Cursor" />
+          </div>
+        </div>
+
+        <!-- Open Webhook Panel -->
+        <div id="panel-webhook" class="section hidden">
+          <div class="section-title">Open Local Webhook API</div>
+          <div class="field">
+            <label for="channel">Channel Name</label>
+            <input id="channel" type="text" value="default" placeholder="default" />
+          </div>
+          <pre class="snippet" id="webhook-snippet"></pre>
+          <div class="btn-row">
+            <button type="button" id="btn-copy-snippet">Copy Command</button>
+            <button type="button" class="primary" id="btn-test-signal">Send 5s Test Signal</button>
+          </div>
+          <div class="toast" id="webhook-toast"></div>
+        </div>
+
+        <!-- Local JSON File Panel -->
+        <div id="panel-file" class="section hidden">
+          <div class="section-title">Local JSON File Feed</div>
+          <div class="field">
+            <label for="filePath">JSON File Path</label>
+            <input id="filePath" type="text" placeholder="~/.ulanzi-live-deck/feed.json" />
+          </div>
+          <p class="hint">Write JSON like <code>{"state":"running","title":"BUILD","value":"82%","percent":82}</code> and Live Deck updates automatically.</p>
+        </div>
+
+        <!-- Appearance & Behavior -->
+        <div class="section">
+          <div class="section-title">Appearance &amp; Key Behavior</div>
+          <div class="row-2">
+            <div class="field" id="field-theme">
+              <label for="theme">Color Theme</label>
+              <select id="theme">
+                <option value="midnight">Midnight</option>
+                <option value="ocean">Ocean Blue</option>
+                <option value="emerald">Emerald</option>
+                <option value="amber">Amber</option>
+              </select>
+            </div>
+            <div class="field" id="field-glow">
+              <label for="glowPolicy">Glow Animation</label>
+              <select id="glowPolicy">
+                <option value="smart">Active &amp; Alert</option>
+                <option value="alert_only">Alert Only (Calm)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field hidden" id="field-action-mode">
+            <label for="actionMode">Smart Action on Key Press</label>
+            <select id="actionMode">
+              <option value="pomodoro_toggle">Pomodoro: Start / Pause</option>
+              <option value="pomodoro_reset">Pomodoro: Reset Timer</option>
+              <option value="ai_approve">AI: Approve (Press Enter)</option>
+              <option value="ai_stop">AI: Stop (Press Esc)</option>
+              <option value="clear_alerts">Clear Active Alerts</option>
+            </select>
+          </div>
+
+          <div class="field hidden" id="field-strip-layout">
+            <label for="layout">Strip Layout Mode</label>
+            <select id="layout">
+              <option value="auto">Auto (458x196 on D200X Strip)</option>
+              <option value="wide">Force Wide Strip (458x196)</option>
+              <option value="compact">Compact Card (200x200)</option>
+            </select>
+            <p class="hint">On D200X, set bottom strip mode to Custom Image so it renders as one full 458x196 bar.</p>
+          </div>
+
+          <div class="field" id="field-press-behavior">
+            <label for="pressBehavior">On Key Press</label>
+            <select id="pressBehavior">
+              <option value="auto">Smart Default (Toggle Pomodoro / Clear Done)</option>
+              <option value="toggle_pomodoro">Always Toggle Pomodoro</option>
+              <option value="clear">Always Clear Alerts</option>
+              <option value="none">Display Only (No Action)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script src="../libs/js/constants.js"></script>
+  <script src="../libs/js/eventEmitter.js"></script>
+  <script src="../libs/js/timers.js"></script>
+  <script src="../libs/js/utils.js"></script>
+  <script src="../libs/js/ulanziApi.js"></script>
+  <script src="./inspector.js"></script>
+</body>
+</html>
